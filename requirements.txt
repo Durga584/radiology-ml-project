@@ -1,0 +1,12 @@
+numpy
+opencv-python
+scikit-learn
+matplotlib
+streamlit
+scikit-image
+pandas
+fastapi
+uvicorn
+joblib
+pytest
+httpx

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI Radiology System</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+margin-top:50px;
+}
+
+.container{
+width:400px;
+margin:auto;
+padding:20px;
+border:1px solid #ccc;
+border-radius:10px;
+}
+
+img{
+width:300px;
+margin-top:20px;
+}
+
+button{
+margin-top:10px;
+padding:10px 20px;
+font-size:16px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AI Radiology Analysis</h2>
+
+<input type="file" id="fileInput">
+
+<br>
+
+<button onclick="uploadImage()">Predict</button>
+
+<br>
+
+<img id="preview">
+
+<h3 id="result"></h3>
+
+</div>
+
+<script>
+
+const fileInput = document.getElementById("fileInput")
+const preview = document.getElementById("preview")
+
+fileInput.onchange = () =>{
+preview.src = URL.createObjectURL(fileInput.files[0])
+}
+
+async function uploadImage(){
+
+const file = fileInput.files[0]
+
+if(!file){
+document.getElementById("result").innerHTML = "Please select an image first."
+return
+}
+
+const formData = new FormData()
+formData.append("file",file)
+
+try{
+const response = await fetch("http://127.0.0.1:8000/predict",{
+method:"POST",
+body:formData
+})
+
+const data = await response.json()
+
+if(!response.ok){
+document.getElementById("result").innerHTML = "Error: "+(data.detail || "Prediction failed")
+return
+}
+
+if(typeof data.confidence !== "number"){
+document.getElementById("result").innerHTML = "Prediction: "+data.prediction
+return
+}
+
+document.getElementById("result").innerHTML =
+"Prediction: "+data.prediction+"<br>Confidence: "+(data.confidence*100).toFixed(2)+"%"
+}catch(err){
+document.getElementById("result").innerHTML = "Error calling backend: "+err
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
